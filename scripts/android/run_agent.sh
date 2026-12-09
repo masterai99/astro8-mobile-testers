@@ -166,7 +166,11 @@ case "${MAP:-none}" in
     ECR_ACTION_LOG="$PWD/results/$PERSONA/actions.tsv"
     export ECR_ACTION_LOG
     : > "$ECR_ACTION_LOG"
-    PATH="$PWD/scripts/android/shim:$PATH" claude -p "Read $BRIEF and personas.json, then do the mission until the final report. PERSONA=$PERSONA PLATFORM=android APP_ID=$APP_ID. $SETTINGS Report anything that does not fit this screen (cut text, off-screen buttons, broken layout)." \
+    CREDS_HINT=""
+    if [ -n "${TEST_ACCOUNT_EMAIL:-}" ] && [ -n "${TEST_ACCOUNT_PASSWORD:-}" ]; then
+      CREDS_HINT=" Test login credentials (use on the Email/Password sign-in screen, NEVER write the password to any report file): email=${TEST_ACCOUNT_EMAIL} password=${TEST_ACCOUNT_PASSWORD}."
+    fi
+    PATH="$PWD/scripts/android/shim:$PATH" claude -p "Read $BRIEF and personas.json, then do the mission until the final report. PERSONA=$PERSONA PLATFORM=android APP_ID=$APP_ID. $SETTINGS${CREDS_HINT} Report anything that does not fit this screen (cut text, off-screen buttons, broken layout)." \
       --model "${MODEL:-sonnet}" --max-turns 400 --output-format json --tools "$AGENT_TOOLS" --allowedTools "$ALLOWED" \
       > results/agent-output.json 2> results/agent-errors.txt
     CODE=$?
